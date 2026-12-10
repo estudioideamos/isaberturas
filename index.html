@@ -70,6 +70,11 @@ a,abbr,acronym,address,applet,b,big,blockquote,body,center,cite,code,dd,del,dfn,
 <link rel='stylesheet' id='gravity_forms_orbital_theme-css' href='./wp-content/plugins/gravityforms/assets/css/dist/gravity-forms-orbital-theme.min.css' media='all' />
 <link rel='stylesheet' id='et-builder-googlefonts-css' href='https://fonts.googleapis.com/css?family=Roboto:100,100italic,300,300italic,regular,italic,500,500italic,700,700italic,900,900italic|Montserrat:100,200,300,regular,500,600,700,800,900,100italic,200italic,300italic,italic,500italic,600italic,700italic,800italic,900italic|Oswald:200,300,regular,500,600,700&#038;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin,latin-ext,vietnamese&#038;display=swap' media='all' />
 
+<style id="isa-native-video-style">
+.isa-native-video{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.et_pb_column>.isa-native-video{z-index:-1}
+.isa-native-video video{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+</style>
 </head>
 <body class="home blog wp-theme-Divi et-tb-has-template et-tb-has-body et-tb-has-footer et_pb_button_helper_class et_transparent_nav et_fullwidth_nav et_fixed_nav et_show_nav et_primary_nav_dropdown_animation_fade et_secondary_nav_dropdown_animation_fade et_header_style_left home-posts et_cover_background et_pb_gutter et_pb_gutters3 et_smooth_scroll et_divi_theme et-db">
 	<div id="page-container">
@@ -122,12 +127,10 @@ a,abbr,acronym,address,applet,b,big,blockquote,body,center,cite,code,dd,del,dfn,
     <div id="main-content">
     <div class="et-l et-l--body">
 			<div class="et_builder_inner_content et_pb_gutters3">
-		<div class="et_pb_section et_pb_section_0_tb_body et_pb_section_video et_pb_preload et_pb_with_background et_section_regular" >
+		<div class="et_pb_section et_pb_section_0_tb_body et_pb_section_video et_pb_with_background et_section_regular" >
 				
 				
-				<span class="et_pb_section_video_bg  ">
-					
-			<video loop="loop" autoplay playsinline muted >
+				<span class="isa-native-video" aria-hidden="true"><video muted playsinline autoplay loop preload="auto" poster="./wp-content/uploads/2024/05/fachadasd.jpg">
 				<source type="video/mp4" src="./wp-content/uploads/2024/05/BB_0f4369ff-fc29-4b7b-a549-a6573fd1d5d4_1080p_12000br.mp4" />
 				
 			</video>
@@ -277,11 +280,9 @@ Tu aliado para tus proyectos.</div>
 			</div><div class="et_pb_button_module_wrapper et_pb_button_1_tb_body_wrapper et_pb_button_alignment_left et_pb_module ">
 				<a class="et_pb_button et_pb_button_1_tb_body et_pb_bg_layout_light" href="./quienes-somos/">conoce mas</a>
 			</div>
-			</div><div class="et_pb_column et_pb_column_1_2 et_pb_column_4_tb_body et_pb_section_video et_pb_preload  et_pb_css_mix_blend_mode_passthrough et-last-child">
+			</div><div class="et_pb_column et_pb_column_1_2 et_pb_column_4_tb_body et_pb_section_video  et_pb_css_mix_blend_mode_passthrough et-last-child">
 				
-				<span class="et_pb_section_video_bg  ">
-					
-			<video loop="loop" autoplay playsinline muted >
+				<span class="isa-native-video" aria-hidden="true"><video muted playsinline autoplay loop preload="metadata" poster="./wp-content/uploads/2024/05/portada1.jpg">
 				<source type="video/mp4" src="./wp-content/uploads/2024/05/5020854_4k_4k-Footage_Affection_1280x720.mp4" />
 				
 			</video>
@@ -788,5 +789,22 @@ wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
 
 	
 			<span class="et_pb_scroll_top et-pb-icon"></span>
-	<script defer src="./static-contact.js"></script></body>
+	<script defer src="./static-contact.js"></script><script>
+(function () {
+  const videos = Array.from(document.querySelectorAll('.isa-native-video video'));
+  function playVideos() {
+    for (const video of videos) {
+      video.muted = true;
+      if (video.paused) video.play().catch(function () {});
+    }
+  }
+  playVideos();
+  window.addEventListener('pageshow', playVideos);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) playVideos();
+  });
+  document.addEventListener('pointerdown', playVideos, { once: true, passive: true });
+})();
+</script>
+</body>
 </html>
