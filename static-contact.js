@@ -4,33 +4,40 @@ const endpoint = 'https://formularios.isaberturas.com.ar/';
 const recaptchaSiteKey = '6LefBNssAAAAAK0t6mybpiWsuayK5TwiS-n_xpS3';
 const form = document.querySelector('.isa-contact');
 
-function recaptchaToken() {
-  return new Promise((resolve, reject) => {
-    if (!recaptchaSiteKey) {
-      reject(new Error('El control antispam no está disponible.'));
-      return;
-    }
-    const timer = setTimeout(() => reject(new Error('No se pudo cargar el control antispam.')), 10000);
-    const execute = () => {
-      window.grecaptcha.ready(() => {
-        window.grecaptcha.execute(recaptchaSiteKey, { action: 'contact_submit' })
-          .then(resolve, reject).finally(() => clearTimeout(timer));
+let recaptchaLoader;
+
+function loadRecaptcha() {
+  if (window.grecaptcha?.execute) return Promise.resolve(window.grecaptcha);
+  recaptchaLoader ??= (async () => {
+    for (const host of ['www.google.com', 'www.recaptcha.net']) {
+      const api = await new Promise(resolve => {
+        const script = document.createElement('script');
+        const finish = api => {
+          clearTimeout(timer);
+          if (!api) script.remove();
+          resolve(api);
+        };
+        const timer = setTimeout(() => finish(null), 7000);
+        script.src = 'https://' + host + '/recaptcha/api.js?render=' + encodeURIComponent(recaptchaSiteKey);
+        script.async = true;
+        script.onerror = () => finish(null);
+        script.onload = () => window.grecaptcha?.ready(() => finish(window.grecaptcha));
+        document.head.append(script);
       });
-    };
-    if (window.grecaptcha) {
-      execute();
-      return;
+      if (api?.execute) return api;
     }
-    const script = document.createElement('script');
-    script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(recaptchaSiteKey);
-    script.async = true;
-    script.onload = execute;
-    script.onerror = () => {
-      clearTimeout(timer);
-      script.remove();
-      reject(new Error('No se pudo cargar el control antispam.'));
-    };
-    document.head.append(script);
+    recaptchaLoader = undefined;
+    throw new Error('No se pudo cargar el control antispam. Intentá nuevamente.');
+  })();
+  return recaptchaLoader;
+}
+
+async function recaptchaToken() {
+  const api = await loadRecaptcha();
+  const signal = AbortSignal.timeout(10000);
+  return new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('El control antispam tardó demasiado. Intentá nuevamente.')), { once: true });
+    Promise.resolve().then(() => api.execute(recaptchaSiteKey, { action: 'contact_submit' })).then(resolve, reject);
   });
 }
 
@@ -57,6 +64,7 @@ if (form) {
     return null;
   }
 
+  form.addEventListener("focusin", () => { void loadRecaptcha().catch(() => {}); }, { once: true });
   let token = requestToken();
   form.addEventListener('submit', async event => {
     event.preventDefault();
