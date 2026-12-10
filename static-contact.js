@@ -43,29 +43,27 @@ async function recaptchaToken() {
 
 if (form) {
   const button = form.querySelector('[type="submit"]');
-  const status = document.createElement('p');
-  status.setAttribute('role', 'status');
-  status.setAttribute('aria-live', 'polite');
-  const trap = document.createElement('input');
-  trap.name = 'website';
-  trap.tabIndex = -1;
-  trap.autocomplete = 'off';
-  trap.hidden = true;
-  form.append(trap, status);
-  button.value = 'Enviar consulta';
+  const status = form.querySelector('[role="status"]');
 
   async function requestToken() {
     try {
       const response = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-      if (response.ok) return (await response.json()).token;
+      if (response.ok) {
+        const { token } = await response.json();
+        await new Promise(resolve => setTimeout(resolve, 2100));
+        return token;
+      }
     } catch {
       // The visitor can retry without clearing the fields.
     }
     return null;
   }
 
-  form.addEventListener("focusin", () => { void loadRecaptcha().catch(() => {}); }, { once: true });
-  let token = requestToken();
+  let token;
+  form.addEventListener('focusin', () => {
+    token = requestToken();
+    void loadRecaptcha().catch(() => {});
+  }, { once: true });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity() || button.disabled) return;
@@ -73,12 +71,7 @@ if (form) {
     button.disabled = true;
     status.textContent = 'Enviando…';
     try {
-      let proof = await token;
-      if (!proof) {
-        token = requestToken();
-        proof = await token;
-        if (proof) await new Promise(resolve => setTimeout(resolve, 2100));
-      }
+      const proof = (await token) || (await requestToken());
       if (!proof) throw Error('El formulario no está disponible. Intentá nuevamente.');
       const recaptcha = await recaptchaToken();
       const response = await fetch(endpoint, {
@@ -88,10 +81,10 @@ if (form) {
         body: JSON.stringify({
           token: proof,
           recaptcha,
-          name: fields.get('input_1.3'),
-          email: fields.get('input_2'),
-          phone: fields.get('input_5'),
-          message: fields.get('input_3'),
+          name: fields.get('name'),
+          email: fields.get('email'),
+          phone: fields.get('phone'),
+          message: fields.get('message'),
           website: fields.get('website')
         })
       });

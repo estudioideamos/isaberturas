@@ -38,3 +38,118 @@
     opacity: 1 !important;
   }
 }
+
+.isa-contact {
+  --contact-accent: #fcec1e;
+  --contact-shadow: 0 1px 4px rgb(18 25 97 / 8%);
+  font-size: 14px;
+}
+
+.isa-contact__required {
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+.isa-contact__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 16px;
+}
+
+.isa-contact__message {
+  grid-column: 1 / -1;
+}
+
+.isa-contact label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.43;
+}
+
+.isa-contact label span {
+  color: var(--contact-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.isa-contact [hidden] {
+  display: none;
+}
+
+.isa-contact :is(input[type="text"]:not([hidden]), input[type="email"], input[type="tel"], textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  color: #112337;
+  background: #fff;
+  border: 1px solid #686e77;
+  border-radius: 3px;
+  box-shadow: var(--contact-shadow);
+  font: 400 14px / 1.5 "Open Sans", Arial, sans-serif;
+}
+
+.isa-contact :is(input[type="text"]:not([hidden]), input[type="email"], input[type="tel"]) {
+  height: 38px;
+}
+
+.isa-contact textarea {
+  min-height: 288px;
+  padding: 12px;
+  resize: vertical;
+}
+
+.isa-contact button[type="submit"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  margin: 24px 0 0;
+  padding: 0 16px;
+  color: #000;
+  background: var(--contact-accent);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--contact-shadow);
+  font: 700 14px / 1 "Open Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.isa-contact button[type="submit"]:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.isa-contact :is(input, textarea, button):focus-visible {
+  outline: 2px solid #112337;
+  outline-offset: 1px;
+}
+
+.isa-contact button[type="submit"]:focus-visible {
+  outline-color: var(--contact-accent);
+}
+
+.isa-contact [role="status"] {
+  color: #fff;
+}
+
+.isa-contact [role="status"]:empty {
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .isa-contact__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .isa-contact :is(input[type="text"]:not([hidden]), input[type="email"], input[type="tel"], textarea) {
+    font-size: 16px;
+  }
+}
