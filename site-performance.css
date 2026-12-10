@@ -1,0 +1,40 @@
+.isa-brand-grid {
+  width: 100%;
+  overflow: hidden;
+}
+
+.isa-brand-grid .swiper-wrapper {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+}
+
+.isa-brand-grid .swiper-slide {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+}
+
+.isa-brand-grid img {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  max-height: 75px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .isa-brand-grid .swiper-wrapper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et_pb_section .et-waypoint {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
