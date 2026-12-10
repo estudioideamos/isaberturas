@@ -1,0 +1,5 @@
+*.wpress
+*.tar.gz
+*.sql
+*.crdownload
+node_modules/
