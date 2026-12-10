@@ -1,7 +1,38 @@
 'use strict';
 
 const endpoint = 'https://formularios.isaberturas.com.ar/';
+const recaptchaSiteKey = '6LefBNssAAAAAK0t6mybpiWsuayK5TwiS-n_xpS3';
 const form = document.querySelector('.isa-contact');
+
+function recaptchaToken() {
+  return new Promise((resolve, reject) => {
+    if (!recaptchaSiteKey) {
+      reject(new Error('El control antispam no está disponible.'));
+      return;
+    }
+    const timer = setTimeout(() => reject(new Error('No se pudo cargar el control antispam.')), 10000);
+    const execute = () => {
+      window.grecaptcha.ready(() => {
+        window.grecaptcha.execute(recaptchaSiteKey, { action: 'contact_submit' })
+          .then(resolve, reject).finally(() => clearTimeout(timer));
+      });
+    };
+    if (window.grecaptcha) {
+      execute();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(recaptchaSiteKey);
+    script.async = true;
+    script.onload = execute;
+    script.onerror = () => {
+      clearTimeout(timer);
+      script.remove();
+      reject(new Error('No se pudo cargar el control antispam.'));
+    };
+    document.head.append(script);
+  });
+}
 
 if (form) {
   const button = form.querySelector('[type="submit"]');
@@ -41,12 +72,14 @@ if (form) {
         if (proof) await new Promise(resolve => setTimeout(resolve, 2100));
       }
       if (!proof) throw Error('El formulario no está disponible. Intentá nuevamente.');
+      const recaptcha = await recaptchaToken();
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           token: proof,
+          recaptcha,
           name: fields.get('input_1.3'),
           email: fields.get('input_2'),
           phone: fields.get('input_5'),
